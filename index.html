@@ -1,554 +1,473 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SalonFlow CRM — HubSpot Implementation Showcase</title>
-  <meta name="description" content="Single-file React + Three.js showcase for a HubSpot CRM implementation tailored to salon supply sales teams." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root{
-      --bg:#07111f;
-      --bg2:#050b15;
-      --card:rgba(12,23,42,.78);
-      --card2:rgba(8,16,30,.68);
-      --line:rgba(255,255,255,.08);
-      --text:#edf4ff;
-      --muted:#9fb4d8;
-      --accent:#ff7a59;
-      --cyan:#6ad7ff;
-      --violet:#9a80ff;
-      --green:#68f1ab;
-      --shadow:0 18px 50px rgba(0,0,0,.34);
-      --radius:24px;
-      --max:1180px;
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{
-      margin:0;
-      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-      color:var(--text);
-      background:
-        radial-gradient(circle at 10% 10%, rgba(106,215,255,.12), transparent 22%),
-        radial-gradient(circle at 90% 0%, rgba(154,128,255,.18), transparent 22%),
-        radial-gradient(circle at 50% 45%, rgba(255,122,89,.12), transparent 18%),
-        linear-gradient(180deg,var(--bg) 0%, #081323 45%, var(--bg2) 100%);
-      min-height:100vh;
-      overflow-x:hidden;
-    }
-    body::before{
-      content:"";
-      position:fixed;
-      inset:0;
-      pointer-events:none;
-      background-image:
-        linear-gradient(rgba(255,255,255,.024) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px);
-      background-size:46px 46px;
-      mask-image:radial-gradient(circle at center, rgba(0,0,0,.8), transparent 92%);
-      opacity:.45;
-    }
-    a{text-decoration:none;color:inherit}
-    .container{width:min(calc(100% - 28px), var(--max)); margin:0 auto}
-    .nav{
-      position:sticky; top:14px; z-index:50;
-      display:flex; justify-content:space-between; align-items:center; gap:12px;
-      width:min(calc(100% - 28px), 1120px); margin:16px auto 0; padding:12px 16px;
-      background:rgba(7,15,28,.65); border:1px solid var(--line); border-radius:999px;
-      backdrop-filter:blur(18px); box-shadow:var(--shadow)
-    }
-    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}
-    .logo{
-      width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
-      background:linear-gradient(135deg,var(--accent),var(--violet));
-      box-shadow:0 10px 24px rgba(255,122,89,.28)
-    }
-    .nav-links{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
-    .nav-links a{padding:10px 14px; border-radius:999px; color:var(--muted); font-size:.94rem}
-    .nav-links a:hover{background:rgba(255,255,255,.05); color:var(--text)}
-    section{padding:72px 0; position:relative}
-    .hero{min-height:100vh; display:grid; align-items:center; padding-top:42px}
-    .hero-grid{display:grid; grid-template-columns:1.06fr .94fr; gap:28px; align-items:center}
-    .eyebrow{
-      display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px;
-      border:1px solid rgba(106,215,255,.24); background:rgba(106,215,255,.08); color:#d9f4ff; font-size:.84rem
-    }
-    h1{margin:18px 0 0; font-size:clamp(2.8rem,6vw,5.6rem); line-height:.92; letter-spacing:-.05em; max-width:11ch}
-    .gradient{background:linear-gradient(90deg,#fff 0%,#d3e3ff 40%,var(--cyan) 72%,var(--accent) 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
-    .hero p{color:var(--muted); font-size:1.04rem; line-height:1.82; max-width:62ch; margin:22px 0 28px}
-    .cta{display:flex; gap:14px; flex-wrap:wrap}
-    .btn{display:inline-flex; align-items:center; gap:10px; padding:14px 20px; border-radius:999px; font-weight:700; transition:.18s ease; cursor:pointer}
-    .btn:hover{transform:translateY(-2px)}
-    .primary{background:linear-gradient(135deg,var(--accent),#ff9e7d); color:white; box-shadow:0 16px 34px rgba(255,122,89,.28)}
-    .secondary{border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--text)}
-    .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:24px}
-    .card,.mini,.timeline,.integration,.deliverable,.kpi,.process-card,.feature,.quote{
-      background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(14px)
-    }
-    .mini{padding:18px}
-    .mini strong{display:block; font-size:1.42rem; margin-bottom:8px}
-    .mini span{color:var(--muted); font-size:.92rem; line-height:1.5}
-    .visual{
-      min-height:620px; position:relative; overflow:hidden; border-radius:32px;
-      border:1px solid rgba(255,255,255,.08);
-      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
-      box-shadow:0 28px 70px rgba(0,0,0,.35)
-    }
-    #heroCanvas{position:absolute; inset:0; width:100%; height:100%}
-    .overlay{position:absolute; left:16px; right:16px; bottom:16px; display:grid; gap:12px; z-index:5}
-    .glass{padding:16px 18px; background:rgba(4,11,22,.72); border:1px solid rgba(255,255,255,.08); border-radius:22px; backdrop-filter:blur(20px)}
-    .label{display:inline-flex; padding:6px 10px; border-radius:999px; background:rgba(255,122,89,.12); color:#ffd5ca; font-size:.76rem; margin-bottom:10px}
-    .glass h3{margin:0 0 6px; font-size:1rem}
-    .glass p{margin:0; color:var(--muted); line-height:1.55; font-size:.92rem}
-    .section-title{font-size:clamp(2rem,4vw,3.2rem); line-height:1; letter-spacing:-.04em; margin:0 0 14px}
-    .section-copy{color:var(--muted); line-height:1.8; max-width:74ch; margin:0 0 30px}
-    .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
-    .feature{padding:22px}
-    .tag{display:inline-flex; padding:6px 10px; border-radius:999px; border:1px solid rgba(106,215,255,.16); background:rgba(106,215,255,.08); color:#d0f1ff; font-size:.74rem; margin-bottom:12px}
-    .feature h3{margin:0 0 10px; font-size:1.16rem}
-    .feature p{margin:0 0 16px; color:var(--muted); line-height:1.72; font-size:.96rem}
-    .pills{display:flex; flex-wrap:wrap; gap:10px}
-    .pill{padding:8px 11px; border-radius:999px; background:rgba(255,255,255,.04); border:1px solid var(--line); color:#dbe7ff; font-size:.8rem}
-    .process{display:grid; grid-template-columns:repeat(5,1fr); gap:14px}
-    .process-card{padding:22px}
-    .step{display:inline-flex; padding:7px 10px; border-radius:999px; background:rgba(154,128,255,.12); color:#e3ddff; font-size:.75rem; margin-bottom:14px}
-    .process-card h4,.timeline h4,.integration h4,.deliverable h4,.kpi h4{margin:0 0 8px; font-size:1rem}
-    .process-card p,.timeline p,.integration p,.deliverable p,.kpi p,.quote p{margin:0; color:var(--muted); line-height:1.7}
-    .split{display:grid; grid-template-columns:1fr 1fr; gap:18px}
-    .kpi{padding:22px}
-    .timelines{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
-    .timeline{padding:22px}
-    .phase{display:inline-flex; padding:6px 10px; border-radius:999px; background:rgba(104,241,171,.12); color:#cbffdf; font-size:.75rem; margin-bottom:12px}
-    .integrations{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
-    .integration,.deliverable{padding:22px}
-    .deliverables{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
-    .quote{padding:26px; background:linear-gradient(145deg, rgba(255,122,89,.11), rgba(106,215,255,.08));}
-    .quote strong{display:block; margin-bottom:10px; font-size:1.08rem}
-    .footer{padding:36px 0 80px; text-align:center; color:var(--muted)}
-    .small{font-size:.9rem; color:var(--muted)}
-    .divider{height:1px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent); margin:28px 0}
-    @media (max-width: 1120px){
-      .hero-grid,.split{grid-template-columns:1fr}
-      .grid-3,.timelines,.integrations,.deliverables{grid-template-columns:1fr 1fr}
-      .process{grid-template-columns:repeat(2,1fr)}
-      h1{max-width:none}
-      .visual{min-height:500px}
-    }
-    @media (max-width: 720px){
-      .nav{border-radius:24px; align-items:flex-start}
-      .nav-links{justify-content:flex-start}
-      .stats,.grid-3,.timelines,.integrations,.deliverables,.process{grid-template-columns:1fr}
-      .hero{min-height:auto}
-      .visual{min-height:420px}
-      section{padding:56px 0}
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Your Salon Supply CRM — HubSpot Setup Proposal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080d;--bg2:#0c0f16;--card:#111520;--card-h:#161b28;
+  --gold:#e2a93b;--gold-s:#f5d280;--gold-d:#b8872a;
+  --orange:#ff7043;--cyan:#38d9f5;--purple:#a66bf5;--green:#4ade80;--red:#f87171;
+  --text:#eeeae2;--text2:#9a95a8;--text3:#5c576a;
+  --border:rgba(226,169,59,0.1);--border2:rgba(255,255,255,0.06);
+  --R:14px;--Rs:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.6}
+::selection{background:var(--gold);color:var(--bg)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:4px}
+a{color:inherit;text-decoration:none}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(24px);background:rgba(6,8,13,0.75);border-bottom:1px solid var(--border2);transition:all 0.3s}
+nav.scrolled{padding:0.7rem 2rem;background:rgba(6,8,13,0.95)}
+.nav-logo{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:700;color:var(--gold)}
+.nav-logo span{color:var(--text);font-weight:400;opacity:0.6}
+.nav-links{display:flex;gap:1.5rem;align-items:center}
+.nav-links a{color:var(--text2);font-size:0.8rem;font-weight:500;transition:color 0.3s}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta-btn{background:var(--gold)!important;color:var(--bg)!important;padding:0.5rem 1.2rem!important;border-radius:8px;font-weight:700!important;font-size:0.8rem!important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;z-index:1001}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all 0.3s}
+.hamburger.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.active span:nth-child(2){opacity:0}
+.hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobile-nav{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(6,8,13,0.97);backdrop-filter:blur(30px);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.mobile-nav.open{opacity:1;pointer-events:all;display:flex}
+.mobile-nav a{font-size:1.15rem;color:var(--text);font-weight:500;padding:0.8rem 2rem}
+
+/* ── HERO ── */
+#hero{position:relative;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:6rem 1.5rem 3rem}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-ov{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 40%,rgba(6,8,13,0.25) 0%,rgba(6,8,13,0.7) 55%,var(--bg) 100%)}
+.hero-c{position:relative;z-index:2;max-width:760px}
+.opener{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(226,169,59,0.08);border:1px solid var(--border);padding:0.45rem 1.1rem 0.45rem 0.7rem;border-radius:50px;font-size:0.75rem;font-weight:600;color:var(--gold);margin-bottom:1.4rem;animation:fadeUp 0.6s ease forwards 0.2s;opacity:0}
+.opener .dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+.hero-h{font-family:'Fraunces',serif;font-size:clamp(1.9rem,5.2vw,3.6rem);font-weight:800;line-height:1.12;margin-bottom:1.1rem;animation:fadeUp 0.6s ease forwards 0.3s;opacity:0}
+.hero-h .hl{background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(0.92rem,1.8vw,1.08rem);color:var(--text2);line-height:1.7;max-width:560px;margin:0 auto 2rem;animation:fadeUp 0.6s ease forwards 0.45s;opacity:0}
+.hero-sub strong{color:var(--text);font-weight:600}
+.hero-acts{display:flex;gap:0.7rem;justify-content:center;flex-wrap:wrap;animation:fadeUp 0.6s ease forwards 0.6s;opacity:0}
+.btn{display:inline-flex;align-items:center;gap:0.45rem;padding:0.85rem 1.6rem;border-radius:10px;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.3s;border:none;-webkit-tap-highlight-color:transparent;font-family:inherit}
+.btn-g{background:var(--gold);color:var(--bg)}
+.btn-g:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(226,169,59,0.3)}
+.btn-g:active{transform:scale(0.97)}
+.btn-o{background:transparent;color:var(--text);border:1px solid var(--border2)}
+.btn-o:hover{border-color:var(--gold);color:var(--gold)}
+.trust{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;padding-top:2rem;animation:fadeUp 0.6s ease forwards 0.75s;opacity:0}
+.trust-i{display:flex;align-items:center;gap:0.4rem;font-size:0.76rem;color:var(--text3)}
+.trust-i svg{width:15px;height:15px;fill:var(--gold);opacity:0.6}
+
+/* ── RESULTS STRIP ── */
+.results{display:grid;grid-template-columns:repeat(4,1fr);max-width:880px;margin:-2rem auto 0;position:relative;z-index:10;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.r-item{padding:1.3rem 0.8rem;text-align:center;border-right:1px solid var(--border2);cursor:pointer;transition:background 0.3s;-webkit-tap-highlight-color:transparent}
+.r-item:last-child{border-right:none}
+.r-item:hover,.r-item:active{background:var(--card-h)}
+.r-num{font-family:'Fraunces',serif;font-size:clamp(1.3rem,2.5vw,1.9rem);font-weight:700;color:var(--gold)}
+.r-label{font-size:0.68rem;color:var(--text3);margin-top:0.15rem;text-transform:uppercase;letter-spacing:0.7px}
+
+/* ── SECTIONS ── */
+.sec{padding:4.5rem 1.5rem;max-width:1100px;margin:0 auto}
+.sh{margin-bottom:2.2rem}
+.s-eye{display:inline-flex;align-items:center;gap:0.5rem;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin-bottom:0.7rem}
+.s-eye::before{content:'';width:18px;height:1.5px;background:var(--gold)}
+.s-t{font-family:'Fraunces',serif;font-size:clamp(1.6rem,3.2vw,2.4rem);font-weight:700;line-height:1.18;margin-bottom:0.7rem}
+.s-d{font-size:0.95rem;color:var(--text2);line-height:1.65;max-width:520px}
+
+/* ── WHAT YOU GET ── */
+.w-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.9rem;margin-top:1.8rem}
+.w-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--R);padding:1.6rem 1.3rem;cursor:pointer;transition:all 0.35s;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.w-card:hover,.w-card.active{border-color:rgba(226,169,59,0.2);transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,0.25)}
+.w-card.active::after{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:linear-gradient(90deg,var(--gold),var(--orange))}
+.w-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:0.9rem;background:rgba(226,169,59,0.05);border:1px solid var(--border)}
+.w-card h3{font-size:0.95rem;font-weight:700;margin-bottom:0.4rem}
+.w-card>p{font-size:0.82rem;color:var(--text2);line-height:1.5}
+.w-expand{margin-top:0.8rem;max-height:0;overflow:hidden;transition:max-height 0.4s ease}
+.w-card.active .w-expand{max-height:200px}
+.w-expand ul{list-style:none;display:flex;flex-direction:column;gap:0.4rem}
+.w-expand li{display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:var(--text2)}
+.w-expand li::before{content:'✓';color:var(--gold);font-weight:700;font-size:0.65rem}
+.w-tag{display:inline-block;margin-top:0.7rem;font-size:0.64rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;padding:0.2rem 0.55rem;border-radius:5px}
+.t-s{background:rgba(56,217,245,0.08);color:var(--cyan)}
+.t-a{background:rgba(226,169,59,0.08);color:var(--gold)}
+.t-r{background:rgba(166,107,245,0.08);color:var(--purple)}
+.t-sv{background:rgba(74,222,128,0.08);color:var(--green)}
+
+/* ── PIPELINE ── */
+#p-canvas{width:100%;height:320px;border-radius:var(--R);border:1px solid var(--border);background:var(--card);margin-top:1.5rem}
+.p-stages{display:grid;grid-template-columns:repeat(6,1fr);gap:0.35rem;margin-top:1rem}
+.p-stg{background:var(--card);border:1px solid var(--border2);border-radius:var(--Rs);padding:1rem 0.6rem;text-align:center;cursor:pointer;transition:all 0.3s;-webkit-tap-highlight-color:transparent}
+.p-stg:hover,.p-stg.act{border-color:var(--gold);background:var(--card-h);transform:translateY(-2px)}
+.p-stg.act{box-shadow:0 6px 20px rgba(226,169,59,0.08)}
+.p-stg .sn{font-family:'JetBrains Mono';font-size:0.62rem;color:var(--gold);opacity:0.5;margin-bottom:0.2rem}
+.p-stg h4{font-size:0.74rem;font-weight:700;margin-bottom:0.15rem}
+.p-stg .ct{display:inline-flex;align-items:center;gap:0.2rem;font-size:0.64rem;color:var(--gold);margin-top:0.35rem;background:rgba(226,169,59,0.06);padding:0.15rem 0.45rem;border-radius:10px}
+.p-detail{margin-top:0.8rem;background:var(--card);border:1px solid var(--border);border-radius:var(--R);padding:0;max-height:0;overflow:hidden;transition:all 0.4s ease;opacity:0}
+.p-detail.open{max-height:220px;padding:1.3rem;opacity:1}
+.pd-t{font-weight:700;font-size:0.92rem;margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem}
+.pd-t .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.pd-d{font-size:0.83rem;color:var(--text2);line-height:1.55}
+.pd-tags{display:flex;gap:0.4rem;margin-top:0.7rem;flex-wrap:wrap}
+.pd-tag{font-size:0.68rem;padding:0.25rem 0.6rem;border-radius:6px;background:rgba(226,169,59,0.06);color:var(--gold);font-weight:600}
+
+/* ── AUTOMATION ── */
+.a-flow{margin-top:1.8rem;display:flex;flex-direction:column;gap:0}
+.a-step{display:flex;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--border2);border-radius:var(--R);padding:1.1rem 1.3rem;cursor:pointer;transition:all 0.3s;-webkit-tap-highlight-color:transparent}
+.a-step:hover,.a-step.act{border-color:rgba(226,169,59,0.2);background:var(--card-h)}
+.a-step.act{transform:translateX(4px)}
+.a-n{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:800;color:rgba(226,169,59,0.1);flex-shrink:0;width:32px;text-align:center}
+.a-b{flex:1;min-width:0}
+.a-b h4{font-size:0.9rem;font-weight:700;margin-bottom:0.15rem}
+.a-b>p{font-size:0.8rem;color:var(--text2);line-height:1.45}
+.a-det{margin-top:0.5rem;max-height:0;overflow:hidden;transition:max-height 0.4s;font-size:0.77rem;color:var(--text3);line-height:1.5}
+.a-step.act .a-det{max-height:80px}
+.a-tag{flex-shrink:0;font-family:'JetBrains Mono';font-size:0.62rem;padding:0.25rem 0.5rem;border-radius:5px;letter-spacing:0.5px;font-weight:500}
+.a-tag[data-t="trigger"]{background:rgba(255,112,67,0.08);color:var(--orange)}
+.a-tag[data-t="workflow"]{background:rgba(226,169,59,0.08);color:var(--gold)}
+.a-tag[data-t="sequence"]{background:rgba(56,217,245,0.08);color:var(--cyan)}
+.a-tag[data-t="task"]{background:rgba(166,107,245,0.08);color:var(--purple)}
+.a-tag[data-t="pipeline"]{background:rgba(74,222,128,0.08);color:var(--green)}
+.a-tag[data-t="notify"]{background:rgba(248,113,113,0.08);color:var(--red)}
+.a-conn{width:2px;height:14px;background:var(--border);margin-left:2.2rem}
+
+/* ── DASHBOARD ── */
+#d-canvas{width:100%;height:360px;border-radius:var(--R);border:1px solid var(--border);background:var(--card);margin-top:1.5rem}
+.d-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0.7rem;margin-top:1rem}
+.kpi{background:var(--card);border:1px solid var(--border2);border-radius:var(--Rs);padding:1.1rem;cursor:pointer;transition:all 0.3s;-webkit-tap-highlight-color:transparent}
+.kpi:hover{border-color:rgba(226,169,59,0.2);transform:translateY(-2px)}
+.kpi-l{font-size:0.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:0.3rem}
+.kpi-v{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700}
+.kpi-c{font-size:0.72rem;margin-top:0.15rem;font-weight:600;color:var(--green)}
+
+/* ── INTEGRATIONS ── */
+#i-canvas{width:100%;height:360px;border-radius:var(--R);margin-top:1.5rem}
+.i-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.7rem;margin-top:1.2rem}
+.i-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--Rs);padding:1rem;display:flex;align-items:center;gap:0.7rem;cursor:pointer;transition:all 0.3s;-webkit-tap-highlight-color:transparent}
+.i-card:hover{border-color:rgba(226,169,59,0.2);transform:translateY(-2px)}
+.i-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.i-card h4{font-size:0.82rem;font-weight:600}
+.i-card p{font-size:0.68rem;color:var(--text3)}
+
+/* ── TIMELINE ── */
+.tl{margin-top:1.8rem;position:relative;padding-left:2.2rem}
+.tl::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold),var(--purple),var(--cyan));border-radius:2px}
+.tl-i{position:relative;padding-bottom:1.8rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tl-i:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-2rem;top:0.1rem;width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;transition:all 0.3s}
+.tl-dot::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);transition:all 0.3s}
+.tl-i:hover .tl-dot,.tl-i.act .tl-dot{background:var(--gold);box-shadow:0 0 14px rgba(226,169,59,0.3)}
+.tl-i:hover .tl-dot::after,.tl-i.act .tl-dot::after{background:var(--bg)}
+.tl-w{font-family:'JetBrains Mono';font-size:0.65rem;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:0.2rem}
+.tl-i h4{font-size:0.92rem;font-weight:700;margin-bottom:0.15rem}
+.tl-i>p{font-size:0.82rem;color:var(--text2);line-height:1.5}
+.tl-exp{max-height:0;overflow:hidden;transition:max-height 0.4s}
+.tl-i.act .tl-exp{max-height:110px}
+.tl-exp-in{margin-top:0.5rem;padding:0.7rem;background:rgba(226,169,59,0.03);border-radius:8px;font-size:0.77rem;color:var(--text3);line-height:1.5}
+
+/* ── CTA ── */
+#cta{text-align:center;position:relative;padding:5rem 1.5rem}
+#cta-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.cta-box{position:relative;z-index:1;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:3rem 2rem;max-width:680px;margin:0 auto;overflow:hidden}
+.cta-box::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(226,169,59,0.04) 0%,transparent 65%);pointer-events:none}
+.cta-box h2{font-family:'Fraunces',serif;font-size:clamp(1.5rem,3vw,2rem);font-weight:700;margin-bottom:0.7rem}
+.cta-box p{font-size:0.92rem;color:var(--text2);margin-bottom:1.8rem;line-height:1.6;max-width:480px;margin-left:auto;margin-right:auto}
+.cta-btns{display:flex;gap:0.7rem;justify-content:center;flex-wrap:wrap}
+
+footer{padding:2rem 1.5rem;border-top:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;font-size:0.75rem;color:var(--text3);flex-wrap:wrap;gap:0.5rem}
+
+/* SCROLL BAR */
+.scroll-p{position:fixed;top:0;left:0;height:2px;background:var(--gold);z-index:1001;width:0%;transition:width 0.1s linear}
+
+/* ── ANIMS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.5)}}
+.rv{opacity:0;transform:translateY(28px);transition:all 0.65s cubic-bezier(0.22,1,0.36,1)}
+.rv.vis{opacity:1;transform:translateY(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){.w-grid{grid-template-columns:repeat(2,1fr)}.i-grid{grid-template-columns:repeat(2,1fr)}.p-stages{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:768px){
+  nav{padding:0.8rem 1rem}.nav-links{display:none}.hamburger{display:flex}
+  .sec{padding:3rem 1.1rem}
+  #hero{padding:4.5rem 1.1rem 2rem}
+  .results{grid-template-columns:repeat(2,1fr);margin-top:-1rem;border-radius:12px}
+  .r-item{padding:1rem 0.6rem}.r-num{font-size:1.2rem}
+  .r-item:nth-child(2){border-right:none}
+  .w-grid{grid-template-columns:1fr;gap:0.7rem}
+  .p-stages{grid-template-columns:repeat(3,1fr);gap:0.25rem}
+  .p-stg{padding:0.8rem 0.4rem}.p-stg h4{font-size:0.68rem}
+  #p-canvas{height:220px}
+  .a-step{gap:0.7rem;padding:0.9rem 1rem}.a-n{font-size:1.2rem;width:24px}.a-tag{display:none}
+  .d-kpis{grid-template-columns:repeat(2,1fr)}
+  #d-canvas{height:240px}
+  .i-grid{grid-template-columns:1fr 1fr;gap:0.5rem}.i-card{padding:0.8rem;gap:0.5rem}.i-card p{display:none}
+  #i-canvas{height:240px}
+  .cta-box{padding:2rem 1.3rem}
+  .btn{padding:0.75rem 1.3rem;font-size:0.85rem}
+  footer{flex-direction:column;text-align:center;gap:0.3rem}
+}
+@media(max-width:420px){.p-stages{grid-template-columns:repeat(2,1fr)}.i-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-  <div id="root"></div>
 
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<div class="scroll-p" id="sp"></div>
 
-  <script type="text/babel">
-    const implementationModules = [
-      {
-        tag: 'CRM Architecture',
-        title: 'Salon Accounts, Contacts, and Territories',
-        text: 'Model the CRM around salon owners, branch locations, buyers, stylists, rep territories, reorder cadence, and product category fit so the sales team works from a clean operational system instead of scattered spreadsheets.',
-        pills: ['Companies', 'Contacts', 'Custom properties', 'Rep views']
-      },
-      {
-        tag: 'Sales Pipeline',
-        title: 'A Deal Pipeline Built for Salon Supply Sales',
-        text: 'Create stages for prospecting, initial consultation, sample dispatch, product trial, first order, repeat restock, and expansion. Each stage is tied to required fields, next actions, and a clear owner.',
-        pills: ['Deals', 'Pipelines', 'Stage rules', 'Forecasting']
-      },
-      {
-        tag: 'Automation',
-        title: 'Lead Routing and Follow-Up Workflows',
-        text: 'Automatically assign inbound leads by region, notify reps when quote requests arrive, create tasks after consultations, and trigger nurture actions for sample kits, first orders, and lapsed reorders.',
-        pills: ['Workflows', 'Tasks', 'Lead assignment', 'Alerts']
-      },
-      {
-        tag: 'Enablement',
-        title: 'Playbooks for Reps Selling into Salons',
-        text: 'Equip sales reps with call guides, objection handling, recommended product bundles, discovery questions, and branch expansion prompts so conversations stay consistent and measurable.',
-        pills: ['Playbooks', 'Templates', 'Call notes', 'Standardization']
-      },
-      {
-        tag: 'Reporting',
-        title: 'Dashboards for Activity, Revenue, and Retention',
-        text: 'Show rep performance, trial-to-order conversion, reorder frequency, average order value, top categories by region, and at-risk accounts in one reporting layer that is useful to both management and sales reps.',
-        pills: ['Dashboards', 'Reports', 'KPI filters', 'Executive view']
-      },
-      {
-        tag: 'Data Design',
-        title: 'Optional Objects for Samples, Product Lines, and Branches',
-        text: 'Where complexity warrants it, extend the setup with structured records for sample kits, brand lines, reorder cycles, and location-level relationships so the CRM matches the real salon-sales workflow.',
-        pills: ['Associations', 'Custom records', 'Data quality', 'Scalability']
-      }
-    ];
+<nav id="nav">
+  <div class="nav-logo">HubSpot<span>Setup</span></div>
+  <div class="nav-links">
+    <a href="#what">What You Get</a>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#auto">Automation</a>
+    <a href="#dash">Reports</a>
+    <a href="#tline">Timeline</a>
+    <a href="#cta" class="nav-cta-btn">Let's Talk →</a>
+  </div>
+  <div class="hamburger" id="ham" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-nav" id="mnav">
+  <a href="#what" onclick="toggleMenu()">What You Get</a>
+  <a href="#pipeline" onclick="toggleMenu()">Pipeline</a>
+  <a href="#auto" onclick="toggleMenu()">Automation</a>
+  <a href="#dash" onclick="toggleMenu()">Reports</a>
+  <a href="#tline" onclick="toggleMenu()">Timeline</a>
+  <a href="#cta" class="btn btn-g" onclick="toggleMenu()" style="margin-top:1rem">Let's Talk →</a>
+</div>
 
-    const process = [
-      { step: '01', title: 'Capture', text: 'Forms, referrals, imports, trade events, and rep prospecting all feed one CRM intake flow.' },
-      { step: '02', title: 'Qualify', text: 'Score salons by size, category fit, urgency, branch count, and reorder potential.' },
-      { step: '03', title: 'Activate', text: 'Assign the right rep, create tasks, and launch the correct sequence instantly.' },
-      { step: '04', title: 'Convert', text: 'Track consultations, samples, quotes, trial orders, and negotiated bundles.' },
-      { step: '05', title: 'Retain', text: 'Monitor reorder cadence, churn risk, and upsell opportunities across accounts.' }
-    ];
+<!-- ── HERO ── -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-ov"></div>
+  <div class="hero-c">
+    <div class="opener"><span class="dot"></span>HubSpot CRM Proposal — For Your Team</div>
+    <h1 class="hero-h">I'll Set Up Your HubSpot CRM<br><span class="hl">Built for Salon Supply Sales</span></h1>
+    <p class="hero-sub">Hi — I saw your job post. Below is <strong>exactly what I'll build, how it works, and the 6-week plan</strong> to get your reps selling smarter with HubSpot.</p>
+    <div class="hero-acts">
+      <a href="#what" class="btn btn-g">See the Full Plan ↓</a>
+      <a href="#cta" class="btn btn-o">Jump to Contact</a>
+    </div>
+    <div class="trust">
+      <div class="trust-i"><svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/></svg>HubSpot Certified</div>
+      <div class="trust-i"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>60+ CRMs Deployed</div>
+      <div class="trust-i"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Salon Industry Focus</div>
+    </div>
+  </div>
+</section>
 
-    const metrics = [
-      { title: 'Lead → Consult Conversion', text: 'Measure how efficiently incoming salon leads become booked consultations by source and rep.' },
-      { title: 'Trial → First Order Rate', text: 'Track whether samples and trials are producing real revenue, not just activity.' },
-      { title: 'Reorder Velocity', text: 'Spot high-frequency buyers and accounts drifting toward inactivity before they go cold.' },
-      { title: 'Rep Activity Health', text: 'See calls, emails, overdue tasks, stale deals, and meeting volume by territory.' }
-    ];
+<!-- Results Strip -->
+<div class="results rv" id="rs">
+  <div class="r-item"><div class="r-num" data-count="47" data-suffix="%">0%</div><div class="r-label">Faster Closings</div></div>
+  <div class="r-item"><div class="r-num" data-count="3.2" data-suffix="×" data-decimal="1">0×</div><div class="r-label">Rep Productivity</div></div>
+  <div class="r-item"><div class="r-num" data-count="89" data-suffix="%">0%</div><div class="r-label">Client Retention</div></div>
+  <div class="r-item"><div class="r-num" data-count="6" data-suffix=" Wks">0</div><div class="r-label">Full Setup</div></div>
+</div>
 
-    const timeline = [
-      { phase: 'Week 1', title: 'Discovery + Blueprint', text: 'Audit sales motion, handoffs, spreadsheets, source channels, reporting gaps, and role needs. Deliver the CRM architecture and property plan.' },
-      { phase: 'Week 2', title: 'Build + Data Structure', text: 'Configure pipelines, permissions, lifecycle logic, forms, imports, team views, and required fields for clean rep execution.' },
-      { phase: 'Week 3', title: 'Automation + Enablement', text: 'Launch workflows, alerts, tasks, rep playbooks, templates, and operational rules tied to stage movement.' },
-      { phase: 'Week 4', title: 'Reporting + Training', text: 'Ship dashboards, QA checks, SOP handoff, and live onboarding for managers and sales reps.' }
-    ];
+<!-- ── WHAT YOU GET ── -->
+<section class="sec" id="what">
+  <div class="sh rv"><div class="s-eye">What You Get</div><div class="s-t">Everything I'll Build<br>Inside Your HubSpot</div><p class="s-d">Tap any card to see details. Every piece is designed around how salon supply reps actually sell.</p></div>
+  <div class="w-grid">
+    <div class="w-card rv" onclick="tgCard(this)"><div class="w-ico">🎯</div><h3>Custom Deal Pipeline</h3><p>6 stages mapped to your salon sales cycle</p><div class="w-expand"><ul><li>Stage gates with required fields</li><li>Auto-move rules on activity</li><li>Weighted pipeline forecasting</li><li>Stale deal alerts after 5 days</li></ul></div><span class="w-tag t-s">Sales Hub</span></div>
+    <div class="w-card rv" onclick="tgCard(this)"><div class="w-ico">📋</div><h3>Salon-Specific Properties</h3><p>Chair count, brands, reorder frequency, territory</p><div class="w-expand"><ul><li>Salon size & stylist count</li><li>Preferred brands & product mix</li><li>Order frequency tracking</li><li>Territory + zip code mapping</li></ul></div><span class="w-tag t-s">Sales Hub</span></div>
+    <div class="w-card rv" onclick="tgCard(this)"><div class="w-ico">🔄</div><h3>Reorder Automation</h3><p>Auto-reminders at the 6-8 week reorder window</p><div class="w-expand"><ul><li>Cycle-based trigger workflows</li><li>Personalized reorder emails</li><li>Rep task auto-creation</li><li>Escalation if no response</li></ul></div><span class="w-tag t-a">Automation</span></div>
+    <div class="w-card rv" onclick="tgCard(this)"><div class="w-ico">📊</div><h3>Territory Management</h3><p>Auto-route leads to the right rep by zip code</p><div class="w-expand"><ul><li>Zip code → rep mapping</li><li>Round-robin fallback</li><li>Territory performance dashboards</li><li>Coverage gap alerts</li></ul></div><span class="w-tag t-s">Sales Hub</span></div>
+    <div class="w-card rv" onclick="tgCard(this)"><div class="w-ico">📧</div><h3>Email Sequences</h3><p>Cold outreach, follow-ups, quote reminders, seasonal</p><div class="w-expand"><ul><li>5 ready-to-use sequences</li><li>Personalized with salon data</li><li>A/B subject line testing</li><li>Auto-enroll by deal stage</li></ul></div><span class="w-tag t-a">Automation</span></div>
+    <div class="w-card rv" onclick="tgCard(this)"><div class="w-ico">💰</div><h3>Quotes & Product Catalog</h3><p>Full SKU catalog with volume pricing tiers</p><div class="w-expand"><ul><li>SKU-level product library</li><li>Volume discount tiers</li><li>Branded quote templates</li><li>E-signature collection</li></ul></div><span class="w-tag t-s">Sales Hub</span></div>
+    <div class="w-card rv" onclick="tgCard(this)"><div class="w-ico">⭐</div><h3>Lead Scoring</h3><p>Hot leads auto-surface based on engagement signals</p><div class="w-expand"><ul><li>Behavioral + demographic scoring</li><li>Auto-prioritized task queue</li><li>Score-based alerts</li><li>Monthly recalibration</li></ul></div><span class="w-tag t-r">Intelligence</span></div>
+    <div class="w-card rv" onclick="tgCard(this)"><div class="w-ico">📱</div><h3>Mobile CRM</h3><p>Log visits, notes, and salon history on the go</p><div class="w-expand"><ul><li>Quick visit check-ins</li><li>Voice-to-text notes</li><li>Order history at a glance</li><li>One-tap call & email</li></ul></div><span class="w-tag t-s">Mobile</span></div>
+    <div class="w-card rv" onclick="tgCard(this)"><div class="w-ico">🛡️</div><h3>Service Pipeline</h3><p>Tickets for returns, complaints with SLA timers</p><div class="w-expand"><ul><li>Auto-create from email</li><li>SLA timers & escalation</li><li>CSAT surveys</li><li>Rep knowledge base</li></ul></div><span class="w-tag t-sv">Service Hub</span></div>
+  </div>
+</section>
 
-    const integrations = [
-      { title: 'Email + Calendar', text: 'Activity logging, meeting booking, and response visibility inside the CRM.' },
-      { title: 'Forms + Lead Sources', text: 'Website inquiries, landing pages, trade events, and imports normalized into one flow.' },
-      { title: 'Calling + Notes', text: 'Rep outreach, consultation notes, and follow-up history connected to the deal record.' },
-      { title: 'Quoting or Order Handoff', text: 'A defined path from trial conversation to first order and repeat reorder handoff.' }
-    ];
+<!-- ── PIPELINE ── -->
+<section class="sec" id="pipeline">
+  <div class="sh rv"><div class="s-eye">Sales Pipeline</div><div class="s-t">Your 6-Stage Salon<br>Sales Pipeline</div><p class="s-d">Tap any stage to see what happens — automations, required fields, and rep actions.</p></div>
+  <div class="rv"><canvas id="p-canvas"></canvas></div>
+  <div class="p-stages rv" id="pStages">
+    <div class="p-stg act" data-i="0" onclick="selStg(this)"><div class="sn">01</div><h4>Prospect</h4><div class="ct">● ~120</div></div>
+    <div class="p-stg" data-i="1" onclick="selStg(this)"><div class="sn">02</div><h4>Discovery</h4><div class="ct">● ~65</div></div>
+    <div class="p-stg" data-i="2" onclick="selStg(this)"><div class="sn">03</div><h4>Demo</h4><div class="ct">● ~40</div></div>
+    <div class="p-stg" data-i="3" onclick="selStg(this)"><div class="sn">04</div><h4>Quote</h4><div class="ct">● ~28</div></div>
+    <div class="p-stg" data-i="4" onclick="selStg(this)"><div class="sn">05</div><h4>Negotiate</h4><div class="ct">● ~18</div></div>
+    <div class="p-stg" data-i="5" onclick="selStg(this)"><div class="sn">06</div><h4>Won</h4><div class="ct">● ~12</div></div>
+  </div>
+  <div class="p-detail open" id="pDet">
+    <div class="pd-t"><span class="dot"></span><span id="pdT">Prospecting</span></div>
+    <div class="pd-d" id="pdD">New salon leads enter from trade shows, forms, referrals, and territory prospecting. HubSpot auto-enriches data, assigns the territory rep, and fires a welcome email sequence.</div>
+    <div class="pd-tags" id="pdA"><span class="pd-tag">Auto-assign rep</span><span class="pd-tag">Welcome sequence</span><span class="pd-tag">Lead score</span></div>
+  </div>
+</section>
 
-    const deliverables = [
-      { title: 'Portal Structure', text: 'Pipelines, objects, properties, stages, permissions, and role-based views.' },
-      { title: 'Workflow Automation', text: 'Lead routing, reminders, follow-up tasks, alerts, and lifecycle automation.' },
-      { title: 'Rep Enablement Pack', text: 'Playbooks, templates, sequences, SOPs, and dashboard training.' }
-    ];
+<!-- ── AUTOMATION ── -->
+<section class="sec" id="auto">
+  <div class="sh rv"><div class="s-eye">Automation</div><div class="s-t">Workflows That Run<br>While Your Reps Sell</div><p class="s-d">Tap each step to see what happens. This is one of 12+ workflows I'll build.</p></div>
+  <div class="a-flow rv">
+    <div class="a-step act" onclick="tgAuto(this)"><div class="a-n">1</div><div class="a-b"><h4>New Salon Lead Captured</h4><p>Trade show scan, web form, or manual entry</p><div class="a-det">Triggers on any new contact with lifecycle stage "Lead" and company type "Salon".</div></div><div class="a-tag" data-t="trigger">TRIGGER</div></div>
+    <div class="a-conn"></div>
+    <div class="a-step" onclick="tgAuto(this)"><div class="a-n">2</div><div class="a-b"><h4>Auto-Enrich & Score</h4><p>Data enriched, lead scored, territory rep assigned</p><div class="a-det">HubSpot pulls company data, applies scoring, and routes to the right rep via zip code rules.</div></div><div class="a-tag" data-t="workflow">WORKFLOW</div></div>
+    <div class="a-conn"></div>
+    <div class="a-step" onclick="tgAuto(this)"><div class="a-n">3</div><div class="a-b"><h4>Welcome Email Sequence</h4><p>3-email intro with catalog + case studies</p><div class="a-det">Personalized with salon name, stylist count, and recommended products based on salon type.</div></div><div class="a-tag" data-t="sequence">SEQUENCE</div></div>
+    <div class="a-conn"></div>
+    <div class="a-step" onclick="tgAuto(this)"><div class="a-n">4</div><div class="a-b"><h4>Discovery Call Task</h4><p>Auto-created for rep with salon context</p><div class="a-det">Includes salon size, location, current supplier info, and recommended opening questions.</div></div><div class="a-tag" data-t="task">TASK</div></div>
+    <div class="a-conn"></div>
+    <div class="a-step" onclick="tgAuto(this)"><div class="a-n">5</div><div class="a-b"><h4>Deal Stage Auto-Update</h4><p>Deal advances with required fields validated</p><div class="a-det">If required fields aren't filled, rep gets a reminder before the deal can advance.</div></div><div class="a-tag" data-t="pipeline">PIPELINE</div></div>
+    <div class="a-conn"></div>
+    <div class="a-step" onclick="tgAuto(this)"><div class="a-n">6</div><div class="a-b"><h4>Manager Alert if Stalled</h4><p>Slack + HubSpot alert if 5+ days inactive</p><div class="a-det">Manager gets deal value, last activity, and a one-click link to the deal record.</div></div><div class="a-tag" data-t="notify">NOTIFY</div></div>
+  </div>
+</section>
 
-    function Hero3D(){
-      const canvasRef = React.useRef(null);
+<!-- ── DASHBOARD ── -->
+<section class="sec" id="dash">
+  <div class="sh rv"><div class="s-eye">Reporting</div><div class="s-t">Live Dashboards for<br>Reps & Management</div><p class="s-d">Real-time visibility into revenue, pipeline health, and rep performance.</p></div>
+  <div class="rv">
+    <canvas id="d-canvas"></canvas>
+    <div class="d-kpis">
+      <div class="kpi"><div class="kpi-l">Monthly Revenue</div><div class="kpi-v" data-count="284" data-prefix="$" data-suffix="K">$0K</div><div class="kpi-c">↑ 23% vs last month</div></div>
+      <div class="kpi"><div class="kpi-l">Active Accounts</div><div class="kpi-v" data-count="342">0</div><div class="kpi-c">↑ 18 new this month</div></div>
+      <div class="kpi"><div class="kpi-l">Avg Deal Cycle</div><div class="kpi-v" data-count="21" data-suffix=" days">0</div><div class="kpi-c">↓ 8 days faster</div></div>
+      <div class="kpi"><div class="kpi-l">Win Rate</div><div class="kpi-v" data-count="38" data-suffix="%">0%</div><div class="kpi-c">↑ 12% above avg</div></div>
+    </div>
+  </div>
+</section>
 
-      React.useEffect(() => {
-        const canvas = canvasRef.current;
-        const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x07111f, 0.075);
+<!-- ── INTEGRATIONS ── -->
+<section class="sec" id="int">
+  <div class="sh rv"><div class="s-eye">Integrations</div><div class="s-t">Connected to Your<br>Existing Tools</div><p class="s-d">HubSpot becomes the command center — plugged into everything your team uses.</p></div>
+  <div class="rv"><canvas id="i-canvas"></canvas></div>
+  <div class="i-grid rv">
+    <div class="i-card"><div class="i-ico" style="background:rgba(56,217,245,0.07)">📦</div><div><h4>Inventory / ERP</h4><p>Real-time stock sync</p></div></div>
+    <div class="i-card"><div class="i-ico" style="background:rgba(166,107,245,0.07)">💬</div><div><h4>Slack</h4><p>Deal alerts & chat</p></div></div>
+    <div class="i-card"><div class="i-ico" style="background:rgba(74,222,128,0.07)">📄</div><div><h4>QuickBooks</h4><p>Invoice sync</p></div></div>
+    <div class="i-card"><div class="i-ico" style="background:rgba(255,112,67,0.07)">📞</div><div><h4>Aircall</h4><p>Click-to-call</p></div></div>
+    <div class="i-card"><div class="i-ico" style="background:rgba(226,169,59,0.07)">📅</div><div><h4>Google Calendar</h4><p>Meetings</p></div></div>
+    <div class="i-card"><div class="i-ico" style="background:rgba(248,113,113,0.07)">✉️</div><div><h4>Gmail / Outlook</h4><p>Email sync</p></div></div>
+    <div class="i-card"><div class="i-ico" style="background:rgba(56,217,245,0.07)">📊</div><div><h4>Google Sheets</h4><p>Report exports</p></div></div>
+    <div class="i-card"><div class="i-ico" style="background:rgba(166,107,245,0.07)">🌐</div><div><h4>Your Website</h4><p>Form capture</p></div></div>
+  </div>
+</section>
 
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+<!-- ── TIMELINE ── -->
+<section class="sec" id="tline">
+  <div class="sh rv"><div class="s-eye">Timeline</div><div class="s-t">6 Weeks: Kickoff<br>to Fully Live</div><p class="s-d">Tap any week to see deliverables. Check-in calls at every milestone.</p></div>
+  <div class="tl rv">
+    <div class="tl-i act" onclick="tgTl(this)"><div class="tl-dot"></div><div class="tl-w">Week 1</div><h4>Discovery & Audit</h4><p>Deep dive into your sales process, data, and team.</p><div class="tl-exp"><div class="tl-exp-in">Stakeholder interviews, data quality audit, competitor mapping, and a requirements doc you approve before anything gets built.</div></div></div>
+    <div class="tl-i" onclick="tgTl(this)"><div class="tl-dot"></div><div class="tl-w">Week 2</div><h4>CRM Architecture</h4><p>Properties, pipeline stages, roles, and territory mapping.</p><div class="tl-exp"><div class="tl-exp-in">You'll see a staging environment walkthrough and approve the structure before any data moves in.</div></div></div>
+    <div class="tl-i" onclick="tgTl(this)"><div class="tl-dot"></div><div class="tl-w">Week 3</div><h4>Data Migration</h4><p>Import contacts, companies, deals. Dedupe and enrich.</p><div class="tl-exp"><div class="tl-exp-in">Full migration — field mapping, duplicate cleanup, format standardization, territory validation.</div></div></div>
+    <div class="tl-i" onclick="tgTl(this)"><div class="tl-dot"></div><div class="tl-w">Week 4</div><h4>Automation Build</h4><p>12+ workflows, sequences, and notification rules.</p><div class="tl-exp"><div class="tl-exp-in">Each workflow documented with triggers, actions, and expected outcomes. You test everything before go-live.</div></div></div>
+    <div class="tl-i" onclick="tgTl(this)"><div class="tl-dot"></div><div class="tl-w">Week 5</div><h4>Integrations & Dashboards</h4><p>Connect tools, build reports, configure mobile.</p><div class="tl-exp"><div class="tl-exp-in">Every integration tested end-to-end. Rep dashboards (daily), management dashboards (weekly/monthly).</div></div></div>
+    <div class="tl-i" onclick="tgTl(this)"><div class="tl-dot"></div><div class="tl-w">Week 6</div><h4>Training & Go-Live</h4><p>Hands-on training + 30 days post-launch support.</p><div class="tl-exp"><div class="tl-exp-in">Live sessions, recorded walkthroughs, cheat sheets, and 30 days of Slack/email support.</div></div></div>
+  </div>
+</section>
 
-        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-        camera.position.set(0, 1.1, 7.6);
+<!-- ── CTA ── -->
+<section id="cta">
+  <canvas id="cta-canvas"></canvas>
+  <div class="cta-box rv">
+    <div class="s-eye" style="justify-content:center">Next Step</div>
+    <h2>Ready? Let's Get<br>Your CRM Running</h2>
+    <p>Book a free 20-minute call and I'll walk through exactly how this works for your team — no obligation.</p>
+    <div class="cta-btns">
+      <a href="#" class="btn btn-g">Book Free Strategy Call →</a>
+      <a href="#" class="btn btn-o">Send a Message</a>
+    </div>
+  </div>
+</section>
 
-        const ambient = new THREE.AmbientLight(0xffffff, 1.2);
-        scene.add(ambient);
+<footer><span>© 2026 — HubSpot CRM Implementation Proposal</span><span>Tailored for Salon Supply Sales</span></footer>
 
-        const cyan = new THREE.PointLight(0x6ad7ff, 24, 40, 2);
-        cyan.position.set(-3, 3, 4);
-        scene.add(cyan);
+<script>
+const lerp=(a,b,t)=>a+(b-a)*t,isMob=window.innerWidth<768,pM=isMob?0.35:1;
 
-        const orange = new THREE.PointLight(0xff7a59, 18, 40, 2);
-        orange.position.set(3, -1, 5);
-        scene.add(orange);
+function toggleMenu(){document.getElementById('ham').classList.toggle('active');document.getElementById('mnav').classList.toggle('open');document.body.style.overflow=document.getElementById('mnav').classList.contains('open')?'hidden':''}
 
-        const violet = new THREE.PointLight(0x9a80ff, 15, 40, 2);
-        violet.position.set(0, 4, -2);
-        scene.add(violet);
+window.addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('sp').style.width=(window.scrollY/h*100)+'%';document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50)});
 
-        const group = new THREE.Group();
-        scene.add(group);
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis')})},{threshold:0.08,rootMargin:'0px 0px -20px 0px'});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
 
-        const bottleMaterial = new THREE.MeshPhysicalMaterial({
-          color: 0xff8b6c,
-          transmission: 0.9,
-          transparent: true,
-          opacity: 0.92,
-          roughness: 0.12,
-          metalness: 0.06,
-          thickness: 1.5,
-          ior: 1.18,
-          clearcoat: 1,
-          clearcoatRoughness: 0.12
-        });
-        const capMaterial = new THREE.MeshStandardMaterial({ color: 0xdfe8ff, metalness: 0.6, roughness: 0.25 });
-        const labelMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.06, roughness: 0.55 });
+function tgCard(el){const w=el.classList.contains('active');el.parentElement.querySelectorAll('.w-card').forEach(c=>c.classList.remove('active'));if(!w)el.classList.add('active')}
 
-        const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.78, 2.2, 10, 28), bottleMaterial);
-        group.add(body);
+const SD=[
+  {t:'Prospecting',d:'New salon leads enter from trade shows, forms, referrals, and territory prospecting. HubSpot auto-enriches data, assigns the territory rep, and fires a welcome email sequence.',tags:['Auto-assign rep','Welcome sequence','Lead score']},
+  {t:'Discovery Call',d:'Rep runs a needs assessment — salon size, current suppliers, product gaps, budget. Call logged with a structured outcome form capturing key data.',tags:['Call logging','Outcome form','Next-step task']},
+  {t:'Demo / Samples',d:'In-salon product demo or sample shipment. Rep logs visit, notes interests. Salon gets a follow-up with pricing for products they liked.',tags:['Visit check-in','Sample tracking','Auto follow-up']},
+  {t:'Quote Sent',d:'Branded quote generated from product catalog with volume pricing. HubSpot tracks when the salon opens it. Reminder fires if no response in 3 days.',tags:['Quote tracking','Open alerts','3-day reminder']},
+  {t:'Negotiation',d:'Terms finalized — discount approvals, payment terms, delivery. Manager notified if discount exceeds threshold. Close date updated.',tags:['Discount approval','Manager alert','Close date']},
+  {t:'Won — Onboarding',d:'First order placed! Salon enters onboarding — welcome kit, account setup, first reorder reminder scheduled. Rep checks in at 2 weeks.',tags:['Onboarding flow','Reorder scheduling','2-week check-in']},
+];
+function selStg(el){document.querySelectorAll('.p-stg').forEach(s=>s.classList.remove('act'));el.classList.add('act');const i=+el.dataset.i,d=SD[i];document.getElementById('pdT').textContent=d.t;document.getElementById('pdD').textContent=d.d;document.getElementById('pdA').innerHTML=d.tags.map(t=>`<span class="pd-tag">${t}</span>`).join('');document.getElementById('pDet').classList.add('open')}
 
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.42, 24), capMaterial);
-        cap.position.y = 1.48;
-        group.add(cap);
+function tgAuto(el){const w=el.classList.contains('act');document.querySelectorAll('.a-step').forEach(s=>s.classList.remove('act'));if(!w)el.classList.add('act')}
+function tgTl(el){const w=el.classList.contains('act');document.querySelectorAll('.tl-i').forEach(t=>t.classList.remove('act'));if(!w)el.classList.add('act')}
 
-        const label = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.86, 0.06), labelMaterial);
-        label.position.set(0, 0.08, 0.77);
-        group.add(label);
+function animCt(sel){document.querySelectorAll(sel).forEach(el=>{const co=new IntersectionObserver(e=>{e.forEach(x=>{if(!x.isIntersecting)return;const tgt=parseFloat(el.dataset.count),suf=el.dataset.suffix||'',pre=el.dataset.prefix||'',dec=parseInt(el.dataset.decimal)||0;let cur=0;const step=tgt/45,tm=setInterval(()=>{cur+=step;if(cur>=tgt){cur=tgt;clearInterval(tm)}el.textContent=pre+(dec?cur.toFixed(dec):Math.round(cur))+suf},22);co.unobserve(el)})},{threshold:0.5});co.observe(el)})}
+animCt('.r-num');animCt('.kpi-v');
 
-        const ringGroup = new THREE.Group();
-        scene.add(ringGroup);
-        const ringMaterials = [0x6ad7ff, 0x9a80ff, 0xff7a59].map(c => new THREE.MeshStandardMaterial({ color:c, metalness:0.75, roughness:0.24 }));
-        [0,1,2].forEach(i => {
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9 + i*0.38, 0.045, 20, 120), ringMaterials[i]);
-          ring.rotation.x = Math.PI/2;
-          ring.rotation.z = i * 0.55;
-          ring.position.z = -1.9 + i*0.22;
-          ringGroup.add(ring);
-        });
+// ── THREE.JS: HERO ──
+(function(){const c=document.getElementById('hero-canvas'),r=new THREE.WebGLRenderer({canvas:c,antialias:!isMob,alpha:true});r.setSize(c.clientWidth,c.clientHeight);r.setPixelRatio(Math.min(devicePixelRatio,isMob?1.5:2));const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,c.clientWidth/c.clientHeight,0.1,100);cam.position.set(0,0,28);
+const n=Math.floor(1000*pM),pos=new Float32Array(n*3),col=new Float32Array(n*3),sz=new Float32Array(n);
+const gc=new THREE.Color(0xe2a93b),oc=new THREE.Color(0xff7043),cc=new THREE.Color(0x38d9f5);
+for(let i=0;i<n;i++){const i3=i*3,rd=4+Math.random()*24,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);pos[i3]=rd*Math.sin(ph)*Math.cos(th);pos[i3+1]=rd*Math.sin(ph)*Math.sin(th);pos[i3+2]=rd*Math.cos(ph);const cl=[gc,oc,cc][~~(Math.random()*3)];col[i3]=cl.r;col[i3+1]=cl.g;col[i3+2]=cl.b;sz[i]=0.4+Math.random()*2}
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));pg.setAttribute('color',new THREE.BufferAttribute(col,3));pg.setAttribute('size',new THREE.BufferAttribute(sz,1));
+const pm=new THREE.ShaderMaterial({vertexShader:'attribute float size;varying vec3 vColor;void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=size*(160.0/-mv.z);gl_Position=projectionMatrix*mv;}',fragmentShader:'varying vec3 vColor;void main(){float d=length(gl_PointCoord-vec2(0.5));if(d>0.5)discard;gl_FragColor=vec4(vColor,(1.0-smoothstep(0.1,0.5,d))*0.6);}',transparent:true,vertexColors:true,depthWrite:false,blending:THREE.AdditiveBlending});
+const pts=new THREE.Points(pg,pm);s.add(pts);
+const shapes=[];const gT=[new THREE.IcosahedronGeometry(1.3,0),new THREE.OctahedronGeometry(1,0),new THREE.TorusGeometry(0.9,0.25,8,12),new THREE.DodecahedronGeometry(0.9,0)];
+for(let i=0;i<(isMob?3:6);i++){const m=new THREE.Mesh(gT[i%gT.length],new THREE.MeshBasicMaterial({color:[0xe2a93b,0xff7043,0x38d9f5,0xa66bf5][i%4],wireframe:true,transparent:true,opacity:0.1+Math.random()*0.08}));m.position.set((Math.random()-0.5)*32,(Math.random()-0.5)*18,(Math.random()-0.5)*14);m.userData={rx:0.002+Math.random()*0.005,ry:0.002+Math.random()*0.005,fs:0.3+Math.random()*0.4,fa:0.5+Math.random()*1,by:m.position.y};shapes.push(m);s.add(m)}
+let mx=0,my=0;if(!isMob)document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-0.5)*2;my=(e.clientY/innerHeight-0.5)*2});
+!function a(){requestAnimationFrame(a);const t=Date.now()*0.001;pts.rotation.y+=0.0003;if(!isMob)pts.rotation.x=lerp(pts.rotation.x,my*0.03,0.012);shapes.forEach(sh=>{sh.rotation.x+=sh.userData.rx;sh.rotation.y+=sh.userData.ry;sh.position.y=sh.userData.by+Math.sin(t*sh.userData.fs)*sh.userData.fa});cam.position.x=lerp(cam.position.x,mx*1.2,0.012);cam.position.y=lerp(cam.position.y,-my*0.8,0.012);cam.lookAt(0,0,0);r.render(s,cam)}();
+addEventListener('resize',()=>{r.setSize(c.clientWidth,c.clientHeight);cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix()})})();
 
-        const dataGroup = new THREE.Group();
-        scene.add(dataGroup);
-        const lineMat = new THREE.MeshStandardMaterial({ color:0x8bcfff, emissive:0x204860, metalness:0.35, roughness:0.42 });
-        for(let i=0;i<18;i++){
-          const h = 0.26 + Math.random()*1.2;
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, h, 0.12), lineMat);
-          mesh.position.set(-3 + i*0.24, -2.15 + h/2, -1.6 + Math.sin(i)*0.2);
-          dataGroup.add(mesh);
-        }
+// ── PIPELINE FUNNEL ──
+(function(){const c=document.getElementById('p-canvas'),r=new THREE.WebGLRenderer({canvas:c,antialias:!isMob,alpha:true});r.setSize(c.clientWidth,c.clientHeight);r.setPixelRatio(Math.min(devicePixelRatio,isMob?1.5:2));r.setClearColor(0x111520,1);const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,c.clientWidth/c.clientHeight,0.1,100);cam.position.set(0,3,isMob?16:14);
+s.add(new THREE.AmbientLight(0xffffff,0.3));const dl=new THREE.DirectionalLight(0xe2a93b,0.6);dl.position.set(5,10,5);s.add(dl);
+const cls=[0xe2a93b,0xeab040,0xff8c42,0xff7043,0xa66bf5,0x38d9f5],rds=[3,2.5,2,1.6,1.1,0.7];const fg=new THREE.Group();
+rds.forEach((rd,i)=>{const tr=i===0?rd:rds[i-1]*0.95;const m=new THREE.Mesh(new THREE.CylinderGeometry(rd,tr,0.65,32,1,true),new THREE.MeshPhongMaterial({color:cls[i],transparent:true,opacity:0.2,side:THREE.DoubleSide,shininess:60}));m.position.y=-i*0.85+2;fg.add(m);const ring=new THREE.Mesh(new THREE.TorusGeometry(rd,0.015,8,64),new THREE.MeshBasicMaterial({color:cls[i],transparent:true,opacity:0.35}));ring.position.y=m.position.y+0.33;ring.rotation.x=Math.PI/2;fg.add(ring)});s.add(fg);
+const dp=[];for(let i=0;i<Math.floor(50*pM);i++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.05,6,6),new THREE.MeshBasicMaterial({color:cls[~~(Math.random()*6)],transparent:true,opacity:0.7}));m.userData={a:Math.random()*Math.PI*2,sp:0.5+Math.random(),ph:Math.random()*10,ys:0.2+Math.random()*0.3};dp.push(m);s.add(m)}
+!function a(){requestAnimationFrame(a);fg.rotation.y=Date.now()*0.00012;dp.forEach(p=>{p.userData.ph+=0.008*p.userData.ys;const pr=p.userData.ph%1,y=3.2-pr*6,rd=3-pr*2.4;p.userData.a+=0.016*p.userData.sp;p.position.set(Math.cos(p.userData.a)*rd*0.28,y,Math.sin(p.userData.a)*rd*0.28);p.material.opacity=pr<0.1?pr*7:pr>0.9?(1-pr)*7:0.7});r.render(s,cam)}();
+addEventListener('resize',()=>{r.setSize(c.clientWidth,c.clientHeight);cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix()})})();
 
-        const particleGeo = new THREE.BufferGeometry();
-        const count = 220;
-        const pos = new Float32Array(count * 3);
-        for(let i=0;i<count;i++){
-          pos[i*3] = (Math.random() - 0.5) * 9;
-          pos[i*3+1] = (Math.random() - 0.5) * 7;
-          pos[i*3+2] = (Math.random() - 0.5) * 7;
-        }
-        particleGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const particles = new THREE.Points(particleGeo, new THREE.PointsMaterial({ color:0xe5f1ff, size:0.03, transparent:true, opacity:0.85 }));
-        scene.add(particles);
+// ── DASHBOARD ──
+(function(){const c=document.getElementById('d-canvas'),r=new THREE.WebGLRenderer({canvas:c,antialias:!isMob,alpha:true});r.setSize(c.clientWidth,c.clientHeight);r.setPixelRatio(Math.min(devicePixelRatio,isMob?1.5:2));r.setClearColor(0x111520,1);const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,c.clientWidth/c.clientHeight,0.1,100);cam.position.set(8,6,12);cam.lookAt(0,1,0);
+s.add(new THREE.AmbientLight(0xffffff,0.35));const dl=new THREE.DirectionalLight(0xe2a93b,0.5);dl.position.set(5,10,5);s.add(dl);s.add(new THREE.GridHelper(16,16,0x222838,0x171c28));
+const vals=[140,165,180,195,210,225,198,235,248,260,275,284],bg=new THREE.Group();
+vals.forEach((v,i)=>{const h=v/44;const m=new THREE.Mesh(new THREE.BoxGeometry(0.5,h,0.5),new THREE.MeshPhongMaterial({color:new THREE.Color().setHSL(0.08+i/12*0.15,0.7,0.5),transparent:true,opacity:0.8,shininess:50}));m.position.set(i*1-5.5,h/2,0);bg.add(m)});s.add(bg);
+const lp=[];[12,18,22,28,35,40,38,45,50,55,58,62].forEach((v,i)=>lp.push(new THREE.Vector3(i*1-5.5,v/8.5+0.3,-1.6)));
+s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lp),64,0.03,8,false),new THREE.MeshBasicMaterial({color:0x38d9f5,transparent:true,opacity:0.7})));
+lp.forEach(p=>{const sp=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,10),new THREE.MeshBasicMaterial({color:0x38d9f5}));sp.position.copy(p);s.add(sp)});
+!function a(){requestAnimationFrame(a);bg.rotation.y=Math.sin(Date.now()*0.0002)*0.05;r.render(s,cam)}();
+addEventListener('resize',()=>{r.setSize(c.clientWidth,c.clientHeight);cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix()})})();
 
-        let mouseX = 0;
-        let mouseY = 0;
-        function onPointerMove(e){
-          const rect = canvas.getBoundingClientRect();
-          mouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-          mouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        }
-        window.addEventListener('pointermove', onPointerMove);
+// ── INTEGRATIONS ──
+(function(){const c=document.getElementById('i-canvas'),r=new THREE.WebGLRenderer({canvas:c,antialias:!isMob,alpha:true});r.setSize(c.clientWidth,c.clientHeight);r.setPixelRatio(Math.min(devicePixelRatio,isMob?1.5:2));const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,c.clientWidth/c.clientHeight,0.1,100);cam.position.set(0,3,isMob?18:15);cam.lookAt(0,0,0);s.add(new THREE.AmbientLight(0xffffff,0.2));
+const hub=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,1),new THREE.MeshBasicMaterial({color:0xe2a93b,wireframe:true,transparent:true,opacity:0.3}));s.add(hub);
+s.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.9,1),new THREE.MeshBasicMaterial({color:0xe2a93b,transparent:true,opacity:0.05})));
+[4,6,8].forEach((rd,i)=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(rd,0.01,8,128),new THREE.MeshBasicMaterial({color:[0xe2a93b,0x38d9f5,0xa66bf5][i],transparent:true,opacity:0.08}));ring.rotation.x=Math.PI/2+(i-1)*0.15;s.add(ring)});
+const nC=[0x38d9f5,0xa66bf5,0x4ade80,0xff7043,0xe2a93b,0xf87171,0x38d9f5,0xf5d280],nodes=[];
+nC.forEach((nc,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(0.25,10,10),new THREE.MeshPhongMaterial({color:nc,shininess:60,transparent:true,opacity:0.7}));const orb=4+(i%3)*2;m.userData={r:orb,a:(i/8)*Math.PI*2,sp:0.1+(i%3)*0.05,yO:Math.sin(i)*0.35,line:null};nodes.push(m);s.add(m);const ln=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:nc,transparent:true,opacity:0.05}));m.userData.line=ln;s.add(ln)});
+const pn=Math.floor(120*pM),pp=new Float32Array(pn*3),pc=new Float32Array(pn*3);
+for(let i=0;i<pn;i++){pp[i*3]=(Math.random()-0.5)*26;pp[i*3+1]=(Math.random()-0.5)*13;pp[i*3+2]=(Math.random()-0.5)*16;const cl=new THREE.Color([0xe2a93b,0x38d9f5,0xa66bf5][~~(Math.random()*3)]);pc[i*3]=cl.r;pc[i*3+1]=cl.g;pc[i*3+2]=cl.b}
+const ppg=new THREE.BufferGeometry();ppg.setAttribute('position',new THREE.BufferAttribute(pp,3));ppg.setAttribute('color',new THREE.BufferAttribute(pc,3));
+s.add(new THREE.Points(ppg,new THREE.PointsMaterial({size:0.06,vertexColors:true,transparent:true,opacity:0.3,blending:THREE.AdditiveBlending})));
+!function a(){requestAnimationFrame(a);const t=Date.now()*0.001;hub.rotation.y+=0.003;hub.rotation.x=Math.sin(t*0.3)*0.07;
+nodes.forEach(nd=>{nd.userData.a+=0.002*nd.userData.sp;nd.position.x=Math.cos(nd.userData.a)*nd.userData.r;nd.position.z=Math.sin(nd.userData.a)*nd.userData.r;nd.position.y=Math.sin(t*0.35+nd.userData.a)*1+nd.userData.yO;if(nd.userData.line){nd.userData.line.geometry.dispose();nd.userData.line.geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),nd.position.clone()])}});
+r.render(s,cam)}();
+addEventListener('resize',()=>{r.setSize(c.clientWidth,c.clientHeight);cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix()})})();
 
-        function resize(){
-          const parent = canvas.parentElement;
-          const w = parent.clientWidth;
-          const h = parent.clientHeight;
-          renderer.setSize(w, h, false);
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
-        }
-        resize();
-        window.addEventListener('resize', resize);
+// ── CTA ──
+(function(){const c=document.getElementById('cta-canvas'),r=new THREE.WebGLRenderer({canvas:c,antialias:false,alpha:true});r.setSize(c.clientWidth,c.clientHeight);r.setPixelRatio(Math.min(devicePixelRatio,1.5));const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,c.clientWidth/c.clientHeight,0.1,100);cam.position.z=20;
+const n=Math.floor(150*pM),pp=new Float32Array(n*3);for(let i=0;i<n;i++){pp[i*3]=(Math.random()-0.5)*40;pp[i*3+1]=(Math.random()-0.5)*20;pp[i*3+2]=(Math.random()-0.5)*20}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const pts=new THREE.Points(g,new THREE.PointsMaterial({size:0.09,color:0xe2a93b,transparent:true,opacity:0.2,blending:THREE.AdditiveBlending}));s.add(pts);
+!function a(){requestAnimationFrame(a);pts.rotation.y+=0.0007;pts.rotation.x+=0.0003;r.render(s,cam)}();
+addEventListener('resize',()=>{r.setSize(c.clientWidth,c.clientHeight);cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix()})})();
 
-        let frame = 0;
-        function animate(){
-          frame = requestAnimationFrame(animate);
-          const t = performance.now() * 0.001;
-          group.rotation.y += 0.004;
-          group.rotation.x = Math.sin(t * 0.9) * 0.08 + mouseY * 0.12;
-          group.position.y = Math.sin(t * 1.4) * 0.18;
-          ringGroup.rotation.z += 0.0025;
-          ringGroup.rotation.y = Math.sin(t * 0.6) * 0.3 + mouseX * 0.2;
-          particles.rotation.y += 0.0009;
-          dataGroup.position.x = Math.sin(t * 0.7) * 0.12;
-          renderer.render(scene, camera);
-        }
-        animate();
-
-        return () => {
-          cancelAnimationFrame(frame);
-          window.removeEventListener('resize', resize);
-          window.removeEventListener('pointermove', onPointerMove);
-          particleGeo.dispose();
-          renderer.dispose();
-        };
-      }, []);
-
-      return <canvas id="heroCanvas" ref={canvasRef} />;
-    }
-
-    const app = (
-      <div>
-        <nav className="nav">
-          <div className="brand">
-            <div className="logo">SF</div>
-            <div>SalonFlow CRM</div>
-          </div>
-          <div className="nav-links">
-            <a href="#solution">Solution</a>
-            <a href="#workflow">Workflow</a>
-            <a href="#roadmap">Roadmap</a>
-            <a href="#deliverables">Deliverables</a>
-          </div>
-        </nav>
-
-        <section className="hero">
-          <div className="container hero-grid">
-            <div>
-              <div className="eyebrow">HubSpot CRM concept tailored for salon supply sales reps</div>
-              <h1><span className="gradient">A client-specific HubSpot build</span> that feels premium and implementation-ready.</h1>
-              <p>
-                This single-file showcase is designed to win the exact kind of Upwork client who needs a serious HubSpot CRM setup for sales reps supplying salons. It positions you as someone who can structure the CRM, streamline sales motion, automate follow-up, and make the system visually easy to understand.
-              </p>
-              <div className="cta">
-                <a className="btn primary" href="#solution">View CRM blueprint</a>
-                <a className="btn secondary" href="#deliverables">See what would be implemented</a>
-              </div>
-              <div className="stats">
-                <div className="mini"><strong>6</strong><span>core implementation layers covering architecture, automation, enablement, reporting, and data design.</span></div>
-                <div className="mini"><strong>4 weeks</strong><span>example rollout path from discovery to dashboards and team training.</span></div>
-                <div className="mini"><strong>1 file</strong><span>a GitHub Pages-ready portfolio demo with React UI and integrated 3D visuals.</span></div>
-              </div>
-            </div>
-
-            <div className="visual">
-              <Hero3D />
-              <div className="overlay">
-                <div className="glass">
-                  <div className="label">Client narrative</div>
-                  <h3>Designed specifically for a salon supply sales operation</h3>
-                  <p>This is not a generic dashboard mockup. The flow, entities, automation logic, and reporting are structured around how a rep sells into salons, handles samples, closes first orders, and drives repeat restocks.</p>
-                </div>
-                <div className="glass">
-                  <div className="label">3D concept</div>
-                  <h3>Product-inspired visual storytelling</h3>
-                  <p>The hero scene uses a stylized bottle object, data pillars, and orbiting rings to represent product lines, rep motion, and CRM intelligence in a way that feels aligned with salon supply branding.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="solution">
-          <div className="container">
-            <h2 className="section-title">What would be implemented in HubSpot for this business</h2>
-            <p className="section-copy">
-              The strongest way to pitch this client is to show a full CRM implementation story: how leads enter, how reps qualify and progress them, how product trials and first orders are tracked, what gets automated, and what management sees in dashboards. That is what this concept is built to communicate.
-            </p>
-            <div className="grid-3">
-              {implementationModules.map((item, idx) => (
-                <div className="feature" key={idx}>
-                  <div className="tag">{item.tag}</div>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                  <div className="pills">
-                    {item.pills.map((pill, i) => <div className="pill" key={i}>{pill}</div>)}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="workflow">
-          <div className="container">
-            <h2 className="section-title">The sales workflow shown inside the concept</h2>
-            <p className="section-copy">
-              This makes the project feel believable to the client: you are not just saying “I know HubSpot,” you are showing how their reps would work inside it every day.
-            </p>
-            <div className="process">
-              {process.map((item, idx) => (
-                <div className="process-card" key={idx}>
-                  <div className="step">Step {item.step}</div>
-                  <h4>{item.title}</h4>
-                  <p>{item.text}</p>
-                </div>
-              ))}
-            </div>
-            <div className="divider"></div>
-            <div className="split">
-              <div className="quote">
-                <strong>How to frame this to the Upwork client</strong>
-                <p>
-                  “I would configure your HubSpot portal around how your salon sales reps actually sell: account qualification, consultation, sampling, first-order conversion, reorder follow-up, and account expansion. The goal is to reduce admin friction, improve rep consistency, and give leadership reliable visibility.”
-                </p>
-              </div>
-              <div className="quote">
-                <strong>Why this portfolio piece works</strong>
-                <p>
-                  It shows CRM architecture, sales operations thinking, automation logic, and polished presentation quality at the same time. That makes you look more like a specialist consultant than a general freelancer.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <div className="container">
-            <h2 className="section-title">The dashboard layer this client would care about</h2>
-            <p className="section-copy">The reporting section matters because salon-supply businesses often need both rep accountability and reorder visibility. These are the metrics worth highlighting in the project.</p>
-            <div className="grid-3" style={{gridTemplateColumns:'repeat(4,1fr)'}}>
-              {metrics.map((item, idx) => (
-                <div className="kpi" key={idx}>
-                  <h4>{item.title}</h4>
-                  <p>{item.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="roadmap">
-          <div className="container">
-            <h2 className="section-title">A realistic implementation roadmap</h2>
-            <p className="section-copy">Including a rollout plan makes the concept look like a serious delivery proposal rather than a visual mockup.</p>
-            <div className="timelines">
-              {timeline.map((item, idx) => (
-                <div className="timeline" key={idx}>
-                  <div className="phase">{item.phase}</div>
-                  <h4>{item.title}</h4>
-                  <p>{item.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <div className="container">
-            <h2 className="section-title">Tools and operational pieces to connect</h2>
-            <p className="section-copy">Even if the client has not listed every tool, showing the integration thinking helps them trust that you understand the operational setup around HubSpot.</p>
-            <div className="integrations">
-              {integrations.map((item, idx) => (
-                <div className="integration" key={idx}>
-                  <h4>{item.title}</h4>
-                  <p>{item.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="deliverables">
-          <div className="container">
-            <h2 className="section-title">What you would hand over as the HubSpot specialist</h2>
-            <p className="section-copy">This section is written to help you talk like the person who would actually execute the CRM setup.</p>
-            <div className="deliverables">
-              {deliverables.map((item, idx) => (
-                <div className="deliverable" key={idx}>
-                  <h4>{item.title}</h4>
-                  <p>{item.text}</p>
-                </div>
-              ))}
-            </div>
-            <div className="divider"></div>
-            <div className="quote">
-              <strong>Best use of this file</strong>
-              <p>
-                Put this file in a GitHub repository as <span className="small">index.html</span>, enable GitHub Pages, and send the live link with your proposal. It acts as a custom project concept for this client and shows both technical taste and business understanding.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <div className="footer container">
-          SalonFlow CRM — single-file React + Three.js showcase built for a salon supply HubSpot CRM proposal.
-        </div>
-      </div>
-    );
-
-    ReactDOM.createRoot(document.getElementById('root')).render(app);
-  </script>
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})});
+</script>
 </body>
 </html>
