@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SalonFlow CRM — HubSpot Implementation Showcase</title>
+  <meta name="description" content="Single-file React + Three.js showcase for a HubSpot CRM implementation tailored to salon supply sales teams." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#07111f;
+      --bg2:#050b15;
+      --card:rgba(12,23,42,.78);
+      --card2:rgba(8,16,30,.68);
+      --line:rgba(255,255,255,.08);
+      --text:#edf4ff;
+      --muted:#9fb4d8;
+      --accent:#ff7a59;
+      --cyan:#6ad7ff;
+      --violet:#9a80ff;
+      --green:#68f1ab;
+      --shadow:0 18px 50px rgba(0,0,0,.34);
+      --radius:24px;
+      --max:1180px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(106,215,255,.12), transparent 22%),
+        radial-gradient(circle at 90% 0%, rgba(154,128,255,.18), transparent 22%),
+        radial-gradient(circle at 50% 45%, rgba(255,122,89,.12), transparent 18%),
+        linear-gradient(180deg,var(--bg) 0%, #081323 45%, var(--bg2) 100%);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px);
+      background-size:46px 46px;
+      mask-image:radial-gradient(circle at center, rgba(0,0,0,.8), transparent 92%);
+      opacity:.45;
+    }
+    a{text-decoration:none;color:inherit}
+    .container{width:min(calc(100% - 28px), var(--max)); margin:0 auto}
+    .nav{
+      position:sticky; top:14px; z-index:50;
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+      width:min(calc(100% - 28px), 1120px); margin:16px auto 0; padding:12px 16px;
+      background:rgba(7,15,28,.65); border:1px solid var(--line); border-radius:999px;
+      backdrop-filter:blur(18px); box-shadow:var(--shadow)
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}
+    .logo{
+      width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--violet));
+      box-shadow:0 10px 24px rgba(255,122,89,.28)
+    }
+    .nav-links{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .nav-links a{padding:10px 14px; border-radius:999px; color:var(--muted); font-size:.94rem}
+    .nav-links a:hover{background:rgba(255,255,255,.05); color:var(--text)}
+    section{padding:72px 0; position:relative}
+    .hero{min-height:100vh; display:grid; align-items:center; padding-top:42px}
+    .hero-grid{display:grid; grid-template-columns:1.06fr .94fr; gap:28px; align-items:center}
+    .eyebrow{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px;
+      border:1px solid rgba(106,215,255,.24); background:rgba(106,215,255,.08); color:#d9f4ff; font-size:.84rem
+    }
+    h1{margin:18px 0 0; font-size:clamp(2.8rem,6vw,5.6rem); line-height:.92; letter-spacing:-.05em; max-width:11ch}
+    .gradient{background:linear-gradient(90deg,#fff 0%,#d3e3ff 40%,var(--cyan) 72%,var(--accent) 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+    .hero p{color:var(--muted); font-size:1.04rem; line-height:1.82; max-width:62ch; margin:22px 0 28px}
+    .cta{display:flex; gap:14px; flex-wrap:wrap}
+    .btn{display:inline-flex; align-items:center; gap:10px; padding:14px 20px; border-radius:999px; font-weight:700; transition:.18s ease; cursor:pointer}
+    .btn:hover{transform:translateY(-2px)}
+    .primary{background:linear-gradient(135deg,var(--accent),#ff9e7d); color:white; box-shadow:0 16px 34px rgba(255,122,89,.28)}
+    .secondary{border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--text)}
+    .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:24px}
+    .card,.mini,.timeline,.integration,.deliverable,.kpi,.process-card,.feature,.quote{
+      background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(14px)
+    }
+    .mini{padding:18px}
+    .mini strong{display:block; font-size:1.42rem; margin-bottom:8px}
+    .mini span{color:var(--muted); font-size:.92rem; line-height:1.5}
+    .visual{
+      min-height:620px; position:relative; overflow:hidden; border-radius:32px;
+      border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+      box-shadow:0 28px 70px rgba(0,0,0,.35)
+    }
+    #heroCanvas{position:absolute; inset:0; width:100%; height:100%}
+    .overlay{position:absolute; left:16px; right:16px; bottom:16px; display:grid; gap:12px; z-index:5}
+    .glass{padding:16px 18px; background:rgba(4,11,22,.72); border:1px solid rgba(255,255,255,.08); border-radius:22px; backdrop-filter:blur(20px)}
+    .label{display:inline-flex; padding:6px 10px; border-radius:999px; background:rgba(255,122,89,.12); color:#ffd5ca; font-size:.76rem; margin-bottom:10px}
+    .glass h3{margin:0 0 6px; font-size:1rem}
+    .glass p{margin:0; color:var(--muted); line-height:1.55; font-size:.92rem}
+    .section-title{font-size:clamp(2rem,4vw,3.2rem); line-height:1; letter-spacing:-.04em; margin:0 0 14px}
+    .section-copy{color:var(--muted); line-height:1.8; max-width:74ch; margin:0 0 30px}
+    .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+    .feature{padding:22px}
+    .tag{display:inline-flex; padding:6px 10px; border-radius:999px; border:1px solid rgba(106,215,255,.16); background:rgba(106,215,255,.08); color:#d0f1ff; font-size:.74rem; margin-bottom:12px}
+    .feature h3{margin:0 0 10px; font-size:1.16rem}
+    .feature p{margin:0 0 16px; color:var(--muted); line-height:1.72; font-size:.96rem}
+    .pills{display:flex; flex-wrap:wrap; gap:10px}
+    .pill{padding:8px 11px; border-radius:999px; background:rgba(255,255,255,.04); border:1px solid var(--line); color:#dbe7ff; font-size:.8rem}
+    .process{display:grid; grid-template-columns:repeat(5,1fr); gap:14px}
+    .process-card{padding:22px}
+    .step{display:inline-flex; padding:7px 10px; border-radius:999px; background:rgba(154,128,255,.12); color:#e3ddff; font-size:.75rem; margin-bottom:14px}
+    .process-card h4,.timeline h4,.integration h4,.deliverable h4,.kpi h4{margin:0 0 8px; font-size:1rem}
+    .process-card p,.timeline p,.integration p,.deliverable p,.kpi p,.quote p{margin:0; color:var(--muted); line-height:1.7}
+    .split{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+    .kpi{padding:22px}
+    .timelines{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+    .timeline{padding:22px}
+    .phase{display:inline-flex; padding:6px 10px; border-radius:999px; background:rgba(104,241,171,.12); color:#cbffdf; font-size:.75rem; margin-bottom:12px}
+    .integrations{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+    .integration,.deliverable{padding:22px}
+    .deliverables{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+    .quote{padding:26px; background:linear-gradient(145deg, rgba(255,122,89,.11), rgba(106,215,255,.08));}
+    .quote strong{display:block; margin-bottom:10px; font-size:1.08rem}
+    .footer{padding:36px 0 80px; text-align:center; color:var(--muted)}
+    .small{font-size:.9rem; color:var(--muted)}
+    .divider{height:1px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent); margin:28px 0}
+    @media (max-width: 1120px){
+      .hero-grid,.split{grid-template-columns:1fr}
+      .grid-3,.timelines,.integrations,.deliverables{grid-template-columns:1fr 1fr}
+      .process{grid-template-columns:repeat(2,1fr)}
+      h1{max-width:none}
+      .visual{min-height:500px}
+    }
+    @media (max-width: 720px){
+      .nav{border-radius:24px; align-items:flex-start}
+      .nav-links{justify-content:flex-start}
+      .stats,.grid-3,.timelines,.integrations,.deliverables,.process{grid-template-columns:1fr}
+      .hero{min-height:auto}
+      .visual{min-height:420px}
+      section{padding:56px 0}
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+
+  <script type="text/babel">
+    const implementationModules = [
+      {
+        tag: 'CRM Architecture',
+        title: 'Salon Accounts, Contacts, and Territories',
+        text: 'Model the CRM around salon owners, branch locations, buyers, stylists, rep territories, reorder cadence, and product category fit so the sales team works from a clean operational system instead of scattered spreadsheets.',
+        pills: ['Companies', 'Contacts', 'Custom properties', 'Rep views']
+      },
+      {
+        tag: 'Sales Pipeline',
+        title: 'A Deal Pipeline Built for Salon Supply Sales',
+        text: 'Create stages for prospecting, initial consultation, sample dispatch, product trial, first order, repeat restock, and expansion. Each stage is tied to required fields, next actions, and a clear owner.',
+        pills: ['Deals', 'Pipelines', 'Stage rules', 'Forecasting']
+      },
+      {
+        tag: 'Automation',
+        title: 'Lead Routing and Follow-Up Workflows',
+        text: 'Automatically assign inbound leads by region, notify reps when quote requests arrive, create tasks after consultations, and trigger nurture actions for sample kits, first orders, and lapsed reorders.',
+        pills: ['Workflows', 'Tasks', 'Lead assignment', 'Alerts']
+      },
+      {
+        tag: 'Enablement',
+        title: 'Playbooks for Reps Selling into Salons',
+        text: 'Equip sales reps with call guides, objection handling, recommended product bundles, discovery questions, and branch expansion prompts so conversations stay consistent and measurable.',
+        pills: ['Playbooks', 'Templates', 'Call notes', 'Standardization']
+      },
+      {
+        tag: 'Reporting',
+        title: 'Dashboards for Activity, Revenue, and Retention',
+        text: 'Show rep performance, trial-to-order conversion, reorder frequency, average order value, top categories by region, and at-risk accounts in one reporting layer that is useful to both management and sales reps.',
+        pills: ['Dashboards', 'Reports', 'KPI filters', 'Executive view']
+      },
+      {
+        tag: 'Data Design',
+        title: 'Optional Objects for Samples, Product Lines, and Branches',
+        text: 'Where complexity warrants it, extend the setup with structured records for sample kits, brand lines, reorder cycles, and location-level relationships so the CRM matches the real salon-sales workflow.',
+        pills: ['Associations', 'Custom records', 'Data quality', 'Scalability']
+      }
+    ];
+
+    const process = [
+      { step: '01', title: 'Capture', text: 'Forms, referrals, imports, trade events, and rep prospecting all feed one CRM intake flow.' },
+      { step: '02', title: 'Qualify', text: 'Score salons by size, category fit, urgency, branch count, and reorder potential.' },
+      { step: '03', title: 'Activate', text: 'Assign the right rep, create tasks, and launch the correct sequence instantly.' },
+      { step: '04', title: 'Convert', text: 'Track consultations, samples, quotes, trial orders, and negotiated bundles.' },
+      { step: '05', title: 'Retain', text: 'Monitor reorder cadence, churn risk, and upsell opportunities across accounts.' }
+    ];
+
+    const metrics = [
+      { title: 'Lead → Consult Conversion', text: 'Measure how efficiently incoming salon leads become booked consultations by source and rep.' },
+      { title: 'Trial → First Order Rate', text: 'Track whether samples and trials are producing real revenue, not just activity.' },
+      { title: 'Reorder Velocity', text: 'Spot high-frequency buyers and accounts drifting toward inactivity before they go cold.' },
+      { title: 'Rep Activity Health', text: 'See calls, emails, overdue tasks, stale deals, and meeting volume by territory.' }
+    ];
+
+    const timeline = [
+      { phase: 'Week 1', title: 'Discovery + Blueprint', text: 'Audit sales motion, handoffs, spreadsheets, source channels, reporting gaps, and role needs. Deliver the CRM architecture and property plan.' },
+      { phase: 'Week 2', title: 'Build + Data Structure', text: 'Configure pipelines, permissions, lifecycle logic, forms, imports, team views, and required fields for clean rep execution.' },
+      { phase: 'Week 3', title: 'Automation + Enablement', text: 'Launch workflows, alerts, tasks, rep playbooks, templates, and operational rules tied to stage movement.' },
+      { phase: 'Week 4', title: 'Reporting + Training', text: 'Ship dashboards, QA checks, SOP handoff, and live onboarding for managers and sales reps.' }
+    ];
+
+    const integrations = [
+      { title: 'Email + Calendar', text: 'Activity logging, meeting booking, and response visibility inside the CRM.' },
+      { title: 'Forms + Lead Sources', text: 'Website inquiries, landing pages, trade events, and imports normalized into one flow.' },
+      { title: 'Calling + Notes', text: 'Rep outreach, consultation notes, and follow-up history connected to the deal record.' },
+      { title: 'Quoting or Order Handoff', text: 'A defined path from trial conversation to first order and repeat reorder handoff.' }
+    ];
+
+    const deliverables = [
+      { title: 'Portal Structure', text: 'Pipelines, objects, properties, stages, permissions, and role-based views.' },
+      { title: 'Workflow Automation', text: 'Lead routing, reminders, follow-up tasks, alerts, and lifecycle automation.' },
+      { title: 'Rep Enablement Pack', text: 'Playbooks, templates, sequences, SOPs, and dashboard training.' }
+    ];
+
+    function Hero3D(){
+      const canvasRef = React.useRef(null);
+
+      React.useEffect(() => {
+        const canvas = canvasRef.current;
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x07111f, 0.075);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+        camera.position.set(0, 1.1, 7.6);
+
+        const ambient = new THREE.AmbientLight(0xffffff, 1.2);
+        scene.add(ambient);
+
+        const cyan = new THREE.PointLight(0x6ad7ff, 24, 40, 2);
+        cyan.position.set(-3, 3, 4);
+        scene.add(cyan);
+
+        const orange = new THREE.PointLight(0xff7a59, 18, 40, 2);
+        orange.position.set(3, -1, 5);
+        scene.add(orange);
+
+        const violet = new THREE.PointLight(0x9a80ff, 15, 40, 2);
+        violet.position.set(0, 4, -2);
+        scene.add(violet);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const bottleMaterial = new THREE.MeshPhysicalMaterial({
+          color: 0xff8b6c,
+          transmission: 0.9,
+          transparent: true,
+          opacity: 0.92,
+          roughness: 0.12,
+          metalness: 0.06,
+          thickness: 1.5,
+          ior: 1.18,
+          clearcoat: 1,
+          clearcoatRoughness: 0.12
+        });
+        const capMaterial = new THREE.MeshStandardMaterial({ color: 0xdfe8ff, metalness: 0.6, roughness: 0.25 });
+        const labelMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.06, roughness: 0.55 });
+
+        const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.78, 2.2, 10, 28), bottleMaterial);
+        group.add(body);
+
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.42, 24), capMaterial);
+        cap.position.y = 1.48;
+        group.add(cap);
+
+        const label = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.86, 0.06), labelMaterial);
+        label.position.set(0, 0.08, 0.77);
+        group.add(label);
+
+        const ringGroup = new THREE.Group();
+        scene.add(ringGroup);
+        const ringMaterials = [0x6ad7ff, 0x9a80ff, 0xff7a59].map(c => new THREE.MeshStandardMaterial({ color:c, metalness:0.75, roughness:0.24 }));
+        [0,1,2].forEach(i => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9 + i*0.38, 0.045, 20, 120), ringMaterials[i]);
+          ring.rotation.x = Math.PI/2;
+          ring.rotation.z = i * 0.55;
+          ring.position.z = -1.9 + i*0.22;
+          ringGroup.add(ring);
+        });
+
+        const dataGroup = new THREE.Group();
+        scene.add(dataGroup);
+        const lineMat = new THREE.MeshStandardMaterial({ color:0x8bcfff, emissive:0x204860, metalness:0.35, roughness:0.42 });
+        for(let i=0;i<18;i++){
+          const h = 0.26 + Math.random()*1.2;
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, h, 0.12), lineMat);
+          mesh.position.set(-3 + i*0.24, -2.15 + h/2, -1.6 + Math.sin(i)*0.2);
+          dataGroup.add(mesh);
+        }
+
+        const particleGeo = new THREE.BufferGeometry();
+        const count = 220;
+        const pos = new Float32Array(count * 3);
+        for(let i=0;i<count;i++){
+          pos[i*3] = (Math.random() - 0.5) * 9;
+          pos[i*3+1] = (Math.random() - 0.5) * 7;
+          pos[i*3+2] = (Math.random() - 0.5) * 7;
+        }
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const particles = new THREE.Points(particleGeo, new THREE.PointsMaterial({ color:0xe5f1ff, size:0.03, transparent:true, opacity:0.85 }));
+        scene.add(particles);
+
+        let mouseX = 0;
+        let mouseY = 0;
+        function onPointerMove(e){
+          const rect = canvas.getBoundingClientRect();
+          mouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          mouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        }
+        window.addEventListener('pointermove', onPointerMove);
+
+        function resize(){
+          const parent = canvas.parentElement;
+          const w = parent.clientWidth;
+          const h = parent.clientHeight;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        let frame = 0;
+        function animate(){
+          frame = requestAnimationFrame(animate);
+          const t = performance.now() * 0.001;
+          group.rotation.y += 0.004;
+          group.rotation.x = Math.sin(t * 0.9) * 0.08 + mouseY * 0.12;
+          group.position.y = Math.sin(t * 1.4) * 0.18;
+          ringGroup.rotation.z += 0.0025;
+          ringGroup.rotation.y = Math.sin(t * 0.6) * 0.3 + mouseX * 0.2;
+          particles.rotation.y += 0.0009;
+          dataGroup.position.x = Math.sin(t * 0.7) * 0.12;
+          renderer.render(scene, camera);
+        }
+        animate();
+
+        return () => {
+          cancelAnimationFrame(frame);
+          window.removeEventListener('resize', resize);
+          window.removeEventListener('pointermove', onPointerMove);
+          particleGeo.dispose();
+          renderer.dispose();
+        };
+      }, []);
+
+      return <canvas id="heroCanvas" ref={canvasRef} />;
+    }
+
+    const app = (
+      <div>
+        <nav className="nav">
+          <div className="brand">
+            <div className="logo">SF</div>
+            <div>SalonFlow CRM</div>
+          </div>
+          <div className="nav-links">
+            <a href="#solution">Solution</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#roadmap">Roadmap</a>
+            <a href="#deliverables">Deliverables</a>
+          </div>
+        </nav>
+
+        <section className="hero">
+          <div className="container hero-grid">
+            <div>
+              <div className="eyebrow">HubSpot CRM concept tailored for salon supply sales reps</div>
+              <h1><span className="gradient">A client-specific HubSpot build</span> that feels premium and implementation-ready.</h1>
+              <p>
+                This single-file showcase is designed to win the exact kind of Upwork client who needs a serious HubSpot CRM setup for sales reps supplying salons. It positions you as someone who can structure the CRM, streamline sales motion, automate follow-up, and make the system visually easy to understand.
+              </p>
+              <div className="cta">
+                <a className="btn primary" href="#solution">View CRM blueprint</a>
+                <a className="btn secondary" href="#deliverables">See what would be implemented</a>
+              </div>
+              <div className="stats">
+                <div className="mini"><strong>6</strong><span>core implementation layers covering architecture, automation, enablement, reporting, and data design.</span></div>
+                <div className="mini"><strong>4 weeks</strong><span>example rollout path from discovery to dashboards and team training.</span></div>
+                <div className="mini"><strong>1 file</strong><span>a GitHub Pages-ready portfolio demo with React UI and integrated 3D visuals.</span></div>
+              </div>
+            </div>
+
+            <div className="visual">
+              <Hero3D />
+              <div className="overlay">
+                <div className="glass">
+                  <div className="label">Client narrative</div>
+                  <h3>Designed specifically for a salon supply sales operation</h3>
+                  <p>This is not a generic dashboard mockup. The flow, entities, automation logic, and reporting are structured around how a rep sells into salons, handles samples, closes first orders, and drives repeat restocks.</p>
+                </div>
+                <div className="glass">
+                  <div className="label">3D concept</div>
+                  <h3>Product-inspired visual storytelling</h3>
+                  <p>The hero scene uses a stylized bottle object, data pillars, and orbiting rings to represent product lines, rep motion, and CRM intelligence in a way that feels aligned with salon supply branding.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="solution">
+          <div className="container">
+            <h2 className="section-title">What would be implemented in HubSpot for this business</h2>
+            <p className="section-copy">
+              The strongest way to pitch this client is to show a full CRM implementation story: how leads enter, how reps qualify and progress them, how product trials and first orders are tracked, what gets automated, and what management sees in dashboards. That is what this concept is built to communicate.
+            </p>
+            <div className="grid-3">
+              {implementationModules.map((item, idx) => (
+                <div className="feature" key={idx}>
+                  <div className="tag">{item.tag}</div>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                  <div className="pills">
+                    {item.pills.map((pill, i) => <div className="pill" key={i}>{pill}</div>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="workflow">
+          <div className="container">
+            <h2 className="section-title">The sales workflow shown inside the concept</h2>
+            <p className="section-copy">
+              This makes the project feel believable to the client: you are not just saying “I know HubSpot,” you are showing how their reps would work inside it every day.
+            </p>
+            <div className="process">
+              {process.map((item, idx) => (
+                <div className="process-card" key={idx}>
+                  <div className="step">Step {item.step}</div>
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+            <div className="divider"></div>
+            <div className="split">
+              <div className="quote">
+                <strong>How to frame this to the Upwork client</strong>
+                <p>
+                  “I would configure your HubSpot portal around how your salon sales reps actually sell: account qualification, consultation, sampling, first-order conversion, reorder follow-up, and account expansion. The goal is to reduce admin friction, improve rep consistency, and give leadership reliable visibility.”
+                </p>
+              </div>
+              <div className="quote">
+                <strong>Why this portfolio piece works</strong>
+                <p>
+                  It shows CRM architecture, sales operations thinking, automation logic, and polished presentation quality at the same time. That makes you look more like a specialist consultant than a general freelancer.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div className="container">
+            <h2 className="section-title">The dashboard layer this client would care about</h2>
+            <p className="section-copy">The reporting section matters because salon-supply businesses often need both rep accountability and reorder visibility. These are the metrics worth highlighting in the project.</p>
+            <div className="grid-3" style={{gridTemplateColumns:'repeat(4,1fr)'}}>
+              {metrics.map((item, idx) => (
+                <div className="kpi" key={idx}>
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="roadmap">
+          <div className="container">
+            <h2 className="section-title">A realistic implementation roadmap</h2>
+            <p className="section-copy">Including a rollout plan makes the concept look like a serious delivery proposal rather than a visual mockup.</p>
+            <div className="timelines">
+              {timeline.map((item, idx) => (
+                <div className="timeline" key={idx}>
+                  <div className="phase">{item.phase}</div>
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div className="container">
+            <h2 className="section-title">Tools and operational pieces to connect</h2>
+            <p className="section-copy">Even if the client has not listed every tool, showing the integration thinking helps them trust that you understand the operational setup around HubSpot.</p>
+            <div className="integrations">
+              {integrations.map((item, idx) => (
+                <div className="integration" key={idx}>
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="deliverables">
+          <div className="container">
+            <h2 className="section-title">What you would hand over as the HubSpot specialist</h2>
+            <p className="section-copy">This section is written to help you talk like the person who would actually execute the CRM setup.</p>
+            <div className="deliverables">
+              {deliverables.map((item, idx) => (
+                <div className="deliverable" key={idx}>
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+            <div className="divider"></div>
+            <div className="quote">
+              <strong>Best use of this file</strong>
+              <p>
+                Put this file in a GitHub repository as <span className="small">index.html</span>, enable GitHub Pages, and send the live link with your proposal. It acts as a custom project concept for this client and shows both technical taste and business understanding.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <div className="footer container">
+          SalonFlow CRM — single-file React + Three.js showcase built for a salon supply HubSpot CRM proposal.
+        </div>
+      </div>
+    );
+
+    ReactDOM.createRoot(document.getElementById('root')).render(app);
+  </script>
+</body>
+</html>
